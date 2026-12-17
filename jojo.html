@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JoJo的奇妙冒險 | 官方風格互動資訊網</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Cinzel Decorative for dramatic headers -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            jojo: {
+              dark: '#0f0a1a',
+              card: '#181028',
+              cardHover: '#22163a',
+              gold: '#f5c542',
+              goldLight: '#ffe07a',
+              violet: '#a855f7',
+              magenta: '#ec4899',
+              cyan: '#38bdf8'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            display: ['"Cinzel"', '"Noto Sans TC"', 'serif']
+          },
+          boxShadow: {
+            'gold-glow': '0 0 20px rgba(245, 197, 66, 0.35)',
+            'violet-glow': '0 0 25px rgba(168, 85, 247, 0.35)',
+            'magenta-glow': '0 0 25px rgba(236, 72, 153, 0.35)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0f0a1a;
+      color: #f3f0ff;
+      font-family: 'Noto Sans TC', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Subtle animated menacing (ゴゴゴゴ) background motif */
+    .menacing-bg {
+      position: relative;
+      overflow: hidden;
+    }
+    .menacing-float {
+      position: absolute;
+      font-weight: 900;
+      color: rgba(168, 85, 247, 0.08);
+      user-select: none;
+      pointer-events: none;
+      letter-spacing: 0.1em;
+      animation: floatMenacing 6s ease-in-out infinite;
+    }
+    @keyframes floatMenacing {
+      0%, 100% { transform: translate(0, 0) rotate(-12deg) scale(1); }
+      50% { transform: translate(6px, -10px) rotate(-8deg) scale(1.06); }
+    }
+
+    /* Comic-style angled accent borders */
+    .jojo-panel {
+      border: 1px solid rgba(245, 197, 66, 0.28);
+      background: linear-gradient(145deg, rgba(24, 16, 40, 0.96), rgba(15, 10, 26, 0.98));
+      position: relative;
+    }
+    .jojo-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 48px;
+      height: 4px;
+      background: linear-gradient(90deg, #f5c542, #ec4899);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f0a1a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #a855f7, #f5c542);
+      border-radius: 9999px;
+    }
+
+    /* Carousel slide transitions */
+    .carousel-slide {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .carousel-slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    /* Tab active indicator */
+    .arc-tab.active {
+      background: linear-gradient(135deg, #f5c542 0%, #eab308 100%);
+      color: #0f0a1a;
+      box-shadow: 0 0 20px rgba(245, 197, 66, 0.4);
+      border-color: #ffe07a;
+    }
+
+    /* Accordion smooth expand */
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-jojo-gold selection:text-jojo-dark">
+
+  <!-- ==================== FIXED NAVIGATION BAR ==================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-jojo-dark/90 backdrop-blur-md border-b border-jojo-violet/25">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <!-- Logo -->
+        <a href="#home" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-jojo-gold via-jojo-magenta to-jojo-violet flex items-center justify-center shadow-gold-glow group-hover:scale-105 transition-transform">
+            <svg class="w-6 h-6 text-jojo-dark" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <span class="block text-lg md:text-xl font-black tracking-wider bg-gradient-to-r from-jojo-gold via-jojo-goldLight to-jojo-magenta bg-clip-text text-transparent">
+              JOJO的奇妙冒險
+            </span>
+            <span class="block text-[10px] tracking-[0.22em] text-jojo-violet font-bold uppercase">
+              Bizarre Adventure Portal
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+          <a href="#home" class="px-3 py-2 rounded-lg text-sm font-bold text-gray-200 hover:text-jojo-gold hover:bg-white/5 transition-colors">首頁</a>
+
+          <!-- Dropdown: 篇章介紹 -->
+          <div class="relative group">
+            <a href="#arcs" class="px-3 py-2 rounded-lg text-sm font-bold text-gray-200 hover:text-jojo-gold hover:bg-white/5 transition-colors inline-flex items-center gap-1">
+              篇章介紹
+              <svg class="w-4 h-4 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </a>
+            <div class="absolute left-0 mt-1 w-56 rounded-xl bg-jojo-card border border-jojo-gold/30 shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 p-2 z-50">
+              <button onclick="selectArc('part3')" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-gray-200 hover:bg-jojo-violet/25 hover:text-jojo-gold transition-colors">
+                第三部：星塵遠征軍
+              </button>
+              <button onclick="selectArc('part4')" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-gray-200 hover:bg-jojo-violet/25 hover:text-jojo-gold transition-colors">
+                第四部：不滅鑽石
+              </button>
+              <button onclick="selectArc('part5')" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-gray-200 hover:bg-jojo-violet/25 hover:text-jojo-gold transition-colors">
+                第五部：黃金之風
+              </button>
+            </div>
+          </div>
+
+          <a href="#event" class="px-3 py-2 rounded-lg text-sm font-bold text-gray-200 hover:text-jojo-gold hover:bg-white/5 transition-colors">活動資訊</a>
+          <a href="#merch" class="px-3 py-2 rounded-lg text-sm font-bold text-gray-200 hover:text-jojo-gold hover:bg-white/5 transition-colors">商品</a>
+          <a href="#contact" class="px-3 py-2 rounded-lg text-sm font-bold text-gray-200 hover:text-jojo-gold hover:bg-white/5 transition-colors">聯絡</a>
+        </nav>
+
+        <!-- Actions: Search, Cart, Mobile Menu -->
+        <div class="flex items-center gap-2">
+          <!-- Search Trigger -->
+          <button onclick="openSearchModal()" aria-label="搜尋" class="p-2.5 rounded-lg bg-white/5 hover:bg-jojo-violet/25 border border-white/10 hover:border-jojo-gold/50 text-gray-200 hover:text-jojo-gold transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+          </button>
+
+          <!-- Cart Trigger -->
+          <button onclick="toggleCartDrawer(true)" aria-label="購物車" class="relative p-2.5 rounded-lg bg-white/5 hover:bg-jojo-magenta/25 border border-white/10 hover:border-jojo-magenta/50 text-gray-200 hover:text-jojo-gold transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            <span id="cart-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-jojo-magenta text-white text-[11px] font-black flex items-center justify-center shadow-lg">0</span>
+          </button>
+
+          <!-- Mobile Hamburger -->
+          <button onclick="toggleMobileMenu()" aria-label="選單" class="md:hidden p-2.5 rounded-lg bg-white/5 border border-white/10 text-gray-200 hover:text-jojo-gold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-jojo-card border-t border-jojo-violet/25 px-4 py-4 space-y-2">
+      <a href="#home" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-lg font-bold text-gray-200 hover:bg-jojo-violet/20 hover:text-jojo-gold">首頁</a>
+      <a href="#arcs" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-lg font-bold text-gray-200 hover:bg-jojo-violet/20 hover:text-jojo-gold">篇章介紹</a>
+      <div class="pl-4 space-y-1">
+        <button onclick="selectArc('part3'); toggleMobileMenu();" class="block w-full text-left px-3 py-1.5 text-sm text-gray-300 hover:text-jojo-gold">• 第三部：星塵遠征軍</button>
+        <button onclick="selectArc('part4'); toggleMobileMenu();" class="block w-full text-left px-3 py-1.5 text-sm text-gray-300 hover:text-jojo-gold">• 第四部：不滅鑽石</button>
+        <button onclick="selectArc('part5'); toggleMobileMenu();" class="block w-full text-left px-3 py-1.5 text-sm text-gray-300 hover:text-jojo-gold">• 第五部：黃金之風</button>
+      </div>
+      <a href="#event" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-lg font-bold text-gray-200 hover:bg-jojo-violet/20 hover:text-jojo-gold">活動資訊</a>
+      <a href="#merch" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-lg font-bold text-gray-200 hover:bg-jojo-violet/20 hover:text-jojo-gold">商品</a>
+      <a href="#contact" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-lg font-bold text-gray-200 hover:bg-jojo-violet/20 hover:text-jojo-gold">聯絡</a>
+    </div>
+  </header>
+
+  <!-- ==================== HERO CAROUSEL SECTION ==================== -->
+  <section id="home" class="relative pt-16 md:pt-20 min-h-[540px] md:min-h-[640px] flex items-center menacing-bg">
+    <!-- Decorative Menacing Text -->
+    <span class="menacing-float text-6xl md:text-8xl top-24 left-8">ゴゴ</span>
+    <span class="menacing-float text-5xl md:text-7xl bottom-12 right-12" style="animation-delay: -2s;">ゴゴ</span>
+
+    <!-- Slides Container -->
+    <div id="hero-carousel" class="relative w-full min-h-[540px] md:min-h-[620px] flex items-center overflow-hidden"
+         onmouseenter="pauseCarousel()" onmouseleave="resumeCarousel()">
+
+      <!-- Slide 1: Part 3 Stardust Crusaders -->
+      <div class="carousel-slide active absolute inset-0 flex items-center"
+           style="background: radial-gradient(circle at 80% 30%, rgba(168, 85, 247, 0.35), transparent 55%), radial-gradient(circle at 15% 80%, rgba(245, 197, 66, 0.22), transparent 50%), linear-gradient(135deg, #0f0a1a 0%, #1d1138 60%, #110b22 100%);">
+        <div class="max-w-7xl mx-auto px-6 md:px-10 w-full grid md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-7 space-y-5 z-10">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-jojo-gold/15 border border-jojo-gold/40 text-jojo-gold text-xs font-black tracking-widest uppercase">
+              PART 03 • 1988 日本 → 埃及
+            </span>
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight">
+              <span class="block text-white">星塵遠征軍</span>
+              <span class="block mt-1 bg-gradient-to-r from-jojo-gold via-yellow-200 to-jojo-violet bg-clip-text text-transparent">
+                跨越百年的宿命對決
+              </span>
+            </h1>
+            <p class="text-gray-300 text-base md:text-lg max-w-2xl leading-relaxed">
+              百年前沉入大西洋的宿敵 DIO 再度甦醒。高中生空條承太郎覺醒替身「白金之星」，為了拯救病危的母親荷莉，與喬瑟夫、花京院、阿布德爾、波魯納雷夫及伊奇踏上前往埃及開羅的五十天遠征。
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="selectArc('part3')" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-jojo-gold to-yellow-500 text-jojo-dark font-black text-sm shadow-gold-glow hover:scale-[1.03] transition-transform">
+                探索第三部劇情
+              </button>
+              <a href="#event" class="px-6 py-3.5 rounded-xl bg-white/5 border border-jojo-gold/40 text-jojo-gold font-bold text-sm hover:bg-jojo-gold/10 transition-colors">
+                查看特展資訊
+              </a>
+            </div>
+          </div>
+          <!-- Stylized SVG Emblem -->
+          <div class="hidden md:flex md:col-span-5 justify-center items-center relative">
+            <div class="w-72 h-72 lg:w-80 lg:h-80 rounded-full border-2 border-jojo-gold/40 flex items-center justify-center relative bg-jojo-card/60 shadow-violet-glow">
+              <div class="absolute inset-3 rounded-full border border-dashed border-jojo-violet/60 animate-[spin_28s_linear_infinite]"></div>
+              <svg class="w-40 h-40 text-jojo-gold drop-shadow-[0_0_25px_rgba(245,197,66,0.65)]" viewBox="0 0 100 100" fill="none">
+                <polygon points="50,5 61,35 95,35 67,55 78,88 50,68 22,88 33,55 5,35 39,35" fill="currentColor" opacity="0.9"/>
+                <circle cx="50" cy="50" r="14" fill="#0f0a1a" stroke="#a855f7" stroke-width="3"/>
+                <text x="50" y="56" text-anchor="middle" fill="#f5c542" font-size="16" font-weight="900">III</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: Part 4 Diamond is Unbreakable -->
+      <div class="carousel-slide absolute inset-0 flex items-center"
+           style="background: radial-gradient(circle at 80% 30%, rgba(236, 72, 153, 0.3), transparent 55%), radial-gradient(circle at 20% 75%, rgba(56, 189, 248, 0.25), transparent 50%), linear-gradient(135deg, #120922 0%, #241038 60%, #0f162c 100%);">
+        <div class="max-w-7xl mx-auto px-6 md:px-10 w-full grid md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-7 space-y-5 z-10">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-jojo-magenta/20 border border-jojo-magenta/50 text-pink-200 text-xs font-black tracking-widest uppercase">
+              PART 04 • 1999 日本 杜王町
+            </span>
+            <h2 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight">
+              <span class="block text-white">不滅鑽石</span>
+              <span class="block mt-1 bg-gradient-to-r from-jojo-cyan via-purple-300 to-jojo-magenta bg-clip-text text-transparent">
+                杜王町的黃金精神
+              </span>
+            </h2>
+            <p class="text-gray-300 text-base md:text-lg max-w-2xl leading-relaxed">
+              平靜的杜王町潛藏著神秘「弓與箭」帶來的危機。擁有修復能力替身「瘋狂鑽石」的東方仗助，與廣瀨康一、空條承太郎攜手守護小鎮和平，對抗隱藏在日常中的殺人魔。
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="selectArc('part4')" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-jojo-magenta to-jojo-violet text-white font-black text-sm shadow-magenta-glow hover:scale-[1.03] transition-transform">
+                探索第四部劇情
+              </button>
+              <a href="#merch" class="px-6 py-3.5 rounded-xl bg-white/5 border border-jojo-magenta/40 text-pink-200 font-bold text-sm hover:bg-jojo-magenta/10 transition-colors">
+                瀏覽周邊商品
+              </a>
+            </div>
+          </div>
+          <!-- Stylized Diamond SVG Emblem -->
+          <div class="hidden md:flex md:col-span-5 justify-center items-center relative">
+            <div class="w-72 h-72 lg:w-80 lg:h-80 rounded-3xl rotate-45 border-2 border-jojo-cyan/40 flex items-center justify-center bg-jojo-card/60 shadow-magenta-glow">
+              <div class="-rotate-45 flex flex-col items-center">
+                <svg class="w-36 h-36 text-jojo-cyan drop-shadow-[0_0_25px_rgba(56,189,248,0.65)]" viewBox="0 0 100 100" fill="none">
+                  <polygon points="50,8 88,36 50,92 12,36" fill="currentColor" opacity="0.25" stroke="currentColor" stroke-width="4"/>
+                  <polygon points="50,8 68,36 50,92 32,36" fill="#ec4899" opacity="0.55"/>
+                  <text x="50" y="54" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="900">IV</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: Part 5 Golden Wind -->
+      <div class="carousel-slide absolute inset-0 flex items-center"
+           style="background: radial-gradient(circle at 75% 30%, rgba(245, 197, 66, 0.35), transparent 55%), radial-gradient(circle at 20% 80%, rgba(236, 72, 153, 0.25), transparent 50%), linear-gradient(135deg, #160c24 0%, #2a1428 60%, #140b1d 100%);">
+        <div class="max-w-7xl mx-auto px-6 md:px-10 w-full grid md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-7 space-y-5 z-10">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-jojo-gold/20 border border-jojo-gold/50 text-jojo-gold text-xs font-black tracking-widest uppercase">
+              PART 05 • 2001 義大利 那不勒斯
+            </span>
+            <h2 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight">
+              <span class="block text-white">黃金之風</span>
+              <span class="block mt-1 bg-gradient-to-r from-jojo-gold via-amber-300 to-jojo-magenta bg-clip-text text-transparent">
+                那不勒斯的流氓巨星
+              </span>
+            </h2>
+            <p class="text-gray-300 text-base md:text-lg max-w-2xl leading-relaxed">
+              繼承 DIO 血脈的少年喬魯諾·喬巴拿（汐華初流乃），為了讓毒品遠離那不勒斯的孩童，與布加拉提結為夥伴加入黑幫「熱情」，誓言從內部顛覆組織，成為「流氓巨星」。
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="selectArc('part5')" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-jojo-gold via-amber-400 to-jojo-magenta text-jojo-dark font-black text-sm shadow-gold-glow hover:scale-[1.03] transition-transform">
+                探索第五部劇情
+              </button>
+              <a href="#contact" class="px-6 py-3.5 rounded-xl bg-white/5 border border-jojo-gold/40 text-jojo-gold font-bold text-sm hover:bg-jojo-gold/10 transition-colors">
+                聯絡我們
+              </a>
+            </div>
+          </div>
+          <!-- Stylized Ladybug/Gold Emblem -->
+          <div class="hidden md:flex md:col-span-5 justify-center items-center relative">
+            <div class="w-72 h-72 lg:w-80 lg:h-80 rounded-full border-2 border-jojo-gold/50 flex items-center justify-center bg-jojo-card/60 shadow-gold-glow">
+              <svg class="w-40 h-40 text-jojo-gold drop-shadow-[0_0_25px_rgba(245,197,66,0.7)]" viewBox="0 0 100 100" fill="none">
+                <circle cx="50" cy="50" r="38" stroke="currentColor" stroke-width="4" stroke-dasharray="10 6"/>
+                <path d="M50 18 L66 50 L50 82 L34 50 Z" fill="#ec4899" opacity="0.65" stroke="#f5c542" stroke-width="2"/>
+                <text x="50" y="57" text-anchor="middle" fill="#fff" font-size="18" font-weight="900">V</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prev / Next Arrows -->
+      <button onclick="prevSlide()" aria-label="上一張" class="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-jojo-dark/70 border border-jojo-gold/40 text-jojo-gold items-center justify-center hover:bg-jojo-gold hover:text-jojo-dark transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <button onclick="nextSlide()" aria-label="下一張" class="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-jojo-dark/70 border border-jojo-gold/40 text-jojo-gold items-center justify-center hover:bg-jojo-gold hover:text-jojo-dark transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+      </button>
+
+      <!-- Indicator Dots -->
+      <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5">
+        <button onclick="goToSlide(0)" class="carousel-dot w-8 h-2.5 rounded-full bg-jojo-gold transition-all" aria-label="第 1 張"></button>
+        <button onclick="goToSlide(1)" class="carousel-dot w-2.5 h-2.5 rounded-full bg-white/30 hover:bg-white/60 transition-all" aria-label="第 2 張"></button>
+        <button onclick="goToSlide(2)" class="carousel-dot w-2.5 h-2.5 rounded-full bg-white/30 hover:bg-white/60 transition-all" aria-label="第 3 張"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== INTERACTIVE STORY ARCS SECTION ==================== -->
+  <section id="arcs" class="py-20 md:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="text-center max-w-3xl mx-auto mb-12">
+      <span class="text-xs font-black tracking-[0.25em] text-jojo-gold uppercase">Story Arcs</span>
+      <h2 class="mt-2 text-3xl md:text-4xl font-black text-white">
+        篇章介紹
+      </h2>
+      <p class="mt-3 text-gray-400">
+        切換不同部數，探索喬斯達家族跨越世代的替身對決與黃金精神。
+      </p>
+    </div>
+
+    <!-- Interactive Tab Switcher -->
+    <div class="flex flex-wrap justify-center gap-3 mb-10">
+      <button onclick="selectArc('part3')" id="tab-part3" class="arc-tab active px-5 py-3 rounded-xl font-black text-sm border border-jojo-violet/40 bg-jojo-card text-gray-200 hover:border-jojo-gold transition-all">
+        第三部：星塵遠征軍
+      </button>
+      <button onclick="selectArc('part4')" id="tab-part4" class="arc-tab px-5 py-3 rounded-xl font-black text-sm border border-jojo-violet/40 bg-jojo-card text-gray-200 hover:border-jojo-gold transition-all">
+        第四部：不滅鑽石
+      </button>
+      <button onclick="selectArc('part5')" id="tab-part5" class="arc-tab px-5 py-3 rounded-xl font-black text-sm border border-jojo-violet/40 bg-jojo-card text-gray-200 hover:border-jojo-gold transition-all">
+        第五部：黃金之風
+      </button>
+    </div>
+
+    <!-- Arc Content Card -->
+    <div id="arc-content-container" class="jojo-panel rounded-2xl p-6 sm:p-8 lg:p-10 shadow-2xl">
+      <!-- Populated dynamically by JS -->
+    </div>
+  </section>
+
+  <!-- ==================== EVENT INFO SECTION ==================== -->
+  <section id="event" class="py-20 md:py-24 px-4 sm:px-6 lg:px-8 bg-jojo-card/40 border-y border-jojo-violet/20 menacing-bg">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <span class="text-xs font-black tracking-[0.25em] text-jojo-magenta uppercase">Exhibition Info</span>
+        <h2 class="mt-2 text-3xl md:text-4xl font-black text-white">活動資訊</h2>
+        <p class="mt-3 text-gray-400">現場展覽時間、地點與交通導覽。</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        <!-- Date -->
+        <div class="jojo-panel rounded-2xl p-6 flex flex-col gap-2 hover:border-jojo-gold/60 transition-colors">
+          <div class="w-11 h-11 rounded-xl bg-jojo-gold/15 text-jojo-gold flex items-center justify-center mb-2">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </div>
+          <span class="text-xs font-bold text-gray-400 tracking-wider uppercase">日期</span>
+          <p class="text-xl font-black text-white">2002年12月16日</p>
+        </div>
+
+        <!-- Time -->
+        <div class="jojo-panel rounded-2xl p-6 flex flex-col gap-2 hover:border-jojo-gold/60 transition-colors">
+          <div class="w-11 h-11 rounded-xl bg-jojo-violet/20 text-jojo-violet flex items-center justify-center mb-2">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <span class="text-xs font-bold text-gray-400 tracking-wider uppercase">時間</span>
+          <p class="text-xl font-black text-white">08:00 ~ 18:00</p>
+        </div>
+
+        <!-- Location -->
+        <div class="jojo-panel rounded-2xl p-6 flex flex-col gap-2 hover:border-jojo-gold/60 transition-colors">
+          <div class="w-11 h-11 rounded-xl bg-jojo-magenta/20 text-jojo-magenta flex items-center justify-center mb-2">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <span class="text-xs font-bold text-gray-400 tracking-wider uppercase">地點</span>
+          <p class="text-xl font-black text-white">台北市政府</p>
+        </div>
+
+        <!-- Transit -->
+        <div class="jojo-panel rounded-2xl p-6 flex flex-col gap-2 hover:border-jojo-gold/60 transition-colors">
+          <div class="w-11 h-11 rounded-xl bg-jojo-cyan/20 text-jojo-cyan flex items-center justify-center mb-2">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+          </div>
+          <span class="text-xs font-bold text-gray-400 tracking-wider uppercase">交通方式</span>
+          <p class="text-xl font-black text-white">市政府站走路2分鐘</p>
+        </div>
+      </div>
+
+      <!-- Event Actions -->
+      <div class="flex flex-wrap justify-center gap-4">
+        <a href="https://www.google.com/maps/search/?api=1&query=台北市政府" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-jojo-gold to-yellow-500 text-jojo-dark font-black text-sm shadow-gold-glow hover:scale-[1.03] transition-transform">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+          開啟 Google Map 導航
+        </a>
+        <button onclick="showToast('已將活動「JoJo的奇妙冒險特展」加入行事曆提醒！')"
+                class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/5 border border-jojo-violet/50 text-white font-bold text-sm hover:bg-jojo-violet/20 transition-colors">
+          <svg class="w-5 h-5 text-jojo-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          加入行事曆提醒
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MERCHANDISE SECTION ==================== -->
+  <section id="merch" class="py-20 md:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="text-center max-w-3xl mx-auto mb-12">
+      <span class="text-xs font-black tracking-[0.25em] text-jojo-gold uppercase">Official Style Merch</span>
+      <h2 class="mt-2 text-3xl md:text-4xl font-black text-white">精選商品</h2>
+      <p class="mt-3 text-gray-400">收藏專屬於你的黃金精神紀念周邊。</p>
+    </div>
+
+    <div id="merch-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <!-- Populated by JS -->
+    </div>
+  </section>
+
+  <!-- ==================== CONTACT SECTION ==================== -->
+  <section id="contact" class="py-20 md:py-24 px-4 sm:px-6 lg:px-8 bg-jojo-card/40 border-t border-jojo-violet/20">
+    <div class="max-w-3xl mx-auto">
+      <div class="text-center mb-10">
+        <span class="text-xs font-black tracking-[0.25em] text-jojo-violet uppercase">Contact Us</span>
+        <h2 class="mt-2 text-3xl md:text-4xl font-black text-white">聯絡我們</h2>
+        <p class="mt-3 text-gray-400">有任何關於活動、商品或網站建議，歡迎留言告訴我們。</p>
+      </div>
+
+      <form id="contact-form" onsubmit="handleContactSubmit(event)" class="jojo-panel rounded-2xl p-6 sm:p-8 space-y-5 shadow-2xl">
+        <div class="grid sm:grid-cols-2 gap-5">
+          <div>
+            <label for="c-name" class="block text-sm font-bold text-gray-300 mb-1.5">姓名 <span class="text-jojo-magenta">*</span></label>
+            <input id="c-name" type="text" required placeholder="例如：空條承太郎"
+                   class="w-full px-4 py-3 rounded-xl bg-jojo-dark/90 border border-jojo-violet/35 text-white placeholder-gray-500 focus:outline-none focus:border-jojo-gold transition-colors" />
+          </div>
+          <div>
+            <label for="c-email" class="block text-sm font-bold text-gray-300 mb-1.5">Email <span class="text-jojo-magenta">*</span></label>
+            <input id="c-email" type="email" required placeholder="jotaro@speedwagon.org"
+                   class="w-full px-4 py-3 rounded-xl bg-jojo-dark/90 border border-jojo-violet/35 text-white placeholder-gray-500 focus:outline-none focus:border-jojo-gold transition-colors" />
+          </div>
+        </div>
+        <div>
+          <label for="c-subject" class="block text-sm font-bold text-gray-300 mb-1.5">主旨 <span class="text-jojo-magenta">*</span></label>
+          <input id="c-subject" type="text" required placeholder="詢問特展門票或周邊資訊"
+                 class="w-full px-4 py-3 rounded-xl bg-jojo-dark/90 border border-jojo-violet/35 text-white placeholder-gray-500 focus:outline-none focus:border-jojo-gold transition-colors" />
+        </div>
+        <div>
+          <label for="c-message" class="block text-sm font-bold text-gray-300 mb-1.5">訊息內容 <span class="text-jojo-magenta">*</span></label>
+          <textarea id="c-message" rows="4" required placeholder="請輸入您的訊息..."
+                    class="w-full px-4 py-3 rounded-xl bg-jojo-dark/90 border border-jojo-violet/35 text-white placeholder-gray-500 focus:outline-none focus:border-jojo-gold transition-colors resize-none"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-jojo-gold via-amber-400 to-jojo-magenta text-jojo-dark font-black text-base shadow-gold-glow hover:opacity-95 transition-opacity">
+          送出訊息
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-jojo-dark border-t border-jojo-gold/25 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="text-center md:text-left">
+        <span class="text-xl font-black bg-gradient-to-r from-jojo-gold to-jojo-magenta bg-clip-text text-transparent">JOJO的奇妙冒險</span>
+        <p class="mt-2 text-xs text-gray-500">© a115510338. All Rights Reserved.</p>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-5 text-sm font-bold text-gray-400">
+        <a href="#home" class="hover:text-jojo-gold transition-colors">首頁</a>
+        <a href="#arcs" class="hover:text-jojo-gold transition-colors">篇章介紹</a>
+        <a href="#event" class="hover:text-jojo-gold transition-colors">活動資訊</a>
+        <a href="#merch" class="hover:text-jojo-gold transition-colors">商品</a>
+        <a href="#contact" class="hover:text-jojo-gold transition-colors">聯絡</a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span class="text-xs font-bold text-gray-400 mr-1">Stay in touch</span>
+        <a href="#" onclick="event.preventDefault(); showToast('已開啟官方社群預覽連結')" aria-label="Facebook" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-jojo-gold hover:text-jojo-dark flex items-center justify-center text-gray-300 transition-colors">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+        </a>
+        <a href="#" onclick="event.preventDefault(); showToast('已開啟官方社群預覽連結')" aria-label="Instagram" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-jojo-magenta hover:text-white flex items-center justify-center text-gray-300 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+        </a>
+        <a href="#" onclick="event.preventDefault(); showToast('已開啟官方社群預覽連結')" aria-label="YouTube" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-jojo-violet hover:text-white flex items-center justify-center text-gray-300 transition-colors">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2 31.3 31.3 0 000 12a31.3 31.3 0 00.5 5.8 3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1A31.3 31.3 0 0024 12a31.3 31.3 0 00-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SEARCH MODAL ==================== -->
+  <div id="search-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start justify-center pt-20 px-4">
+    <div class="w-full max-w-xl jojo-panel rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-black text-jojo-gold">即時站內搜尋</h3>
+        <button onclick="closeSearchModal()" class="text-gray-400 hover:text-white p-1">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <input id="search-input" type="text" oninput="performSearch(this.value)" placeholder="搜尋角色、篇章、商品（例如：承太郎、黃金之風、立牌）..."
+             class="w-full px-4 py-3 rounded-xl bg-jojo-dark border border-jojo-gold/40 text-white placeholder-gray-500 focus:outline-none focus:border-jojo-gold" />
+      <div id="search-results" class="mt-4 max-h-72 overflow-y-auto space-y-2">
+        <p class="text-sm text-gray-400 text-center py-4">請輸入關鍵字以搜尋站內內容</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CART DRAWER ==================== -->
+  <div id="cart-drawer" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-end">
+    <div class="w-full max-w-md bg-jojo-card h-full border-l border-jojo-gold/30 flex flex-col shadow-2xl">
+      <div class="p-5 border-b border-jojo-violet/25 flex items-center justify-between">
+        <h3 class="text-lg font-black text-jojo-gold">購物車清單</h3>
+        <button onclick="toggleCartDrawer(false)" class="text-gray-400 hover:text-white p-1">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3">
+        <p class="text-gray-400 text-center py-12">購物車目前是空的</p>
+      </div>
+      <div class="p-5 border-t border-jojo-violet/25 bg-jojo-dark/60">
+        <div class="flex items-center justify-between mb-4">
+          <span class="font-bold text-gray-300">總計</span>
+          <span id="cart-total" class="text-2xl font-black text-jojo-gold">NT$ 0</span>
+        </div>
+        <button onclick="checkoutCart()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-jojo-gold to-yellow-500 text-jojo-dark font-black shadow-gold-glow hover:scale-[1.01] transition-transform">
+          前往結帳（示範）
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="px-5 py-3.5 rounded-xl bg-jojo-card border border-jojo-gold/60 text-white font-bold text-sm shadow-gold-glow flex items-center gap-3">
+      <span class="w-2.5 h-2.5 rounded-full bg-jojo-gold"></span>
+      <span id="toast-message">訊息通知</span>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DATA ====================
+    const arcsData = {
+      part3: {
+        badge: 'PART 03 • 1988 日本 → 埃及',
+        title: '星塵遠征軍',
+        subtitle: 'Stardust Crusaders',
+        accent: 'from-jojo-gold to-jojo-violet',
+        summary: '1988年，沈睡百年的宿敵 DIO 復活，導致喬斯達家族的血脈產生感應並覺醒「替身」。空條承太郎為了拯救病危的母親荷莉，與外祖父喬瑟夫及夥伴們啟程前往埃及，展開跨越香港、新加坡、印度、巴基斯坦與紅海的五十天遠征。',
+        characters: ['空條承太郎（白金之星）', '喬瑟夫·喬斯達', '花京院典明', '穆罕默德·阿布德爾', '波魯納雷夫', '伊奇', 'DIO（世界）'],
+        timeline: [
+          { step: '01', title: '1988年日本・覺醒', text: '空條承太郎覺醒替身「白金之星」，外祖父喬瑟夫帶來DIO復活的消息。承太郎母親荷莉因無法控制替身而病危，必須在五十天內打敗位於埃及的DIO。' },
+          { step: '02', title: '遠征啟程・夥伴集結', text: '擊敗受肉芽控制的花京院典明使其成為同伴，與阿布德爾一同出發。途中在香港遇見受雇於DIO的波魯納雷夫，解除肉芽後波魯納雷夫也加入陣容。' },
+          { step: '03', title: '橫跨亞洲與紅海', text: '一行人歷經香港、新加坡、印度、巴基斯坦、紅海，接連對抗以塔羅牌為名的替身使者。抵達埃及後，SPW財團送來具備替身能力的波士頓㹴犬「伊奇」，敵人則換成「埃及九榮神」。' },
+          { step: '04', title: '開羅最終決戰', text: '眾人抵達開羅後在DIO的宅邸與敵人激戰，阿布德爾、伊奇、花京院先後犧牲，但花京院臨終前解開了DIO替身「世界」能夠暫停時間的秘密。最終承太郎喚醒同樣能停止時間的潛能，擊敗DIO，成功拯救荷莉。' }
+        ]
+      },
+      part4: {
+        badge: 'PART 04 • 1999 日本 杜王町',
+        title: '不滅鑽石',
+        subtitle: 'Diamond is Unbreakable',
+        accent: 'from-jojo-cyan to-jojo-magenta',
+        summary: '1999年，空條承太郎前往日本S市杜王町，尋找外祖父喬瑟夫的私生子東方仗助。平靜的小鎮因神秘的「弓與箭」接連誕生新的替身使者，仗助與夥伴們以黃金精神守護杜王町的日常和平。',
+        characters: ['東方仗助（瘋狂鑽石）', '廣瀨康一（回音）', '虹村億泰（轟炸空間）', '岸邊露伴（天堂之門）', '空條承太郎', '吉良吉影（殺手皇后）'],
+        timeline: [
+          { step: '01', title: '造訪杜王町', text: '承太郎與擁有修復能力替身「瘋狂鑽石」的東方仗助相遇，並提醒他小鎮正潛伏著邪惡的替身危機。' },
+          { step: '02', title: '弓與箭的秘密', text: '虹村形兆為了尋找能殺死不死父親的方法，使用弓與箭製造出多名替身使者。事件解決後，仗助與康一、億泰成為摯友。' },
+          { step: '03', title: '守護小鎮的黃金精神', text: '眾人聯手追查隱藏在杜王町長達十五年的連環殺人魔吉良吉影，在跨越無數危機後，以全鎮夥伴的勇氣與智慧迎來最終勝利。' }
+        ]
+      },
+      part5: {
+        badge: 'PART 05 • 2001 義大利 那不勒斯',
+        title: '黃金之風',
+        subtitle: 'Golden Wind',
+        accent: 'from-jojo-gold to-jojo-magenta',
+        summary: '2001年義大利，廣瀨康一受承太郎委託尋找DIO的兒子「汐華初流乃」（喬魯諾·喬巴拿）。懷抱正義感的喬魯諾立志成為「流氓巨星」，讓毒品遠離那不勒斯的孩童，在與布加拉提激戰後決定加入黑幫「熱情」。',
+        characters: ['喬魯諾·喬巴拿（黃金體驗）', '布魯諾·布加拉提（鋼鍊手指）', '廣瀨康一', '波爾波（黑色安息日）', '阿帕基', '米斯達', '納蘭迦'],
+        timeline: [
+          { step: '01', title: '那不勒斯的邂逅', text: '康一前往義大利尋找汐華初流乃（喬魯諾·喬巴拿），喬魯諾雖然是個會騙旅客錢的小混混，卻深愛著家鄉並希望成為能改變黑幫、遠離毒品的「流氓巨星」。' },
+          { step: '02', title: '淚眼魯卡與布加拉提', text: '在某次事件中喬魯諾意外導致黑幫成員淚眼魯卡死亡，隨後遭上級布加拉提追查。兩人在激烈替身戰後惺惺相惜，布加拉提決定引薦喬魯諾加入「熱情」組織。' },
+          { step: '03', title: '波爾波的打火機測試', text: '喬魯諾前往監獄接受幹部波爾波的入幫考驗：必須保持打火機的火焰24小時不熄滅。但在搬運過程中火焰意外熄滅並重燃，觸發了能攻擊陰影中目標的自動型替身「黑色安息日」。' },
+          { step: '04', title: '香蕉手槍的制裁', text: '喬魯諾與前來協助的康一聯手擊敗「黑色安息日」成功通過測試。然而得知波爾波間接害死了無辜清潔工，喬魯諾怒不可遏，暗中用替身將手槍變成香蕉放進波爾波牢房，讓貪吃的波爾波誤食自盡。' }
+        ]
+      }
+    };
+
+    const merchData = [
+      {
+        id: 'm1',
+        name: '星塵遠征軍 壓克力立牌',
+        category: '第三部收藏',
+        price: 580,
+        color: 'from-jojo-violet to-indigo-900',
+        symbol: 'III'
+      },
+      {
+        id: 'm2',
+        name: '黃金之風 瓢蟲徽章組',
+        category: '第五部飾品',
+        price: 450,
+        color: 'from-jojo-gold/80 to-amber-900',
+        symbol: 'V'
+      },
+      {
+        id: 'm3',
+        name: '白金之星 潮流連帽外套',
+        category: '聯名服飾',
+        price: 1680,
+        color: 'from-jojo-magenta/80 to-purple-950',
+        symbol: '★'
+      },
+      {
+        id: 'm4',
+        name: 'JOJO 經典名言貼紙組',
+        category: '文具周邊',
+        price: 220,
+        color: 'from-jojo-cyan/80 to-slate-900',
+        symbol: 'ゴ'
+      }
+    ];
+
+    let cart = [];
+    let currentSlide = 0;
+    let carouselInterval;
+
+    // ==================== CAROUSEL ====================
+    const slides = () => document.querySelectorAll('.carousel-slide');
+    const dots = () => document.querySelectorAll('.carousel-dot');
+
+    function updateCarousel() {
+      slides().forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+      dots().forEach((d, i) => {
+        if (i === currentSlide) {
+          d.classList.add('w-8', 'bg-jojo-gold');
+          d.classList.remove('w-2.5', 'bg-white/30');
+        } else {
+          d.classList.remove('w-8', 'bg-jojo-gold');
+          d.classList.add('w-2.5', 'bg-white/30');
+        }
+      });
+    }
+
+    function nextSlide() {
+      currentSlide = (currentSlide + 1) % slides().length;
+      updateCarousel();
+    }
+
+    function prevSlide() {
+      currentSlide = (currentSlide - 1 + slides().length) % slides().length;
+      updateCarousel();
+    }
+
+    function goToSlide(idx) {
+      currentSlide = idx;
+      updateCarousel();
+    }
+
+    function startCarousel() {
+      carouselInterval = setInterval(nextSlide, 5500);
+    }
+    function pauseCarousel() {
+      clearInterval(carouselInterval);
+    }
+    function resumeCarousel() {
+      startCarousel();
+    }
+
+    // ==================== ARCS SWITCHER ====================
+    function selectArc(partKey) {
+      const data = arcsData[partKey];
+      if (!data) return;
+
+      // Update active tab styling
+      document.querySelectorAll('.arc-tab').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById(`tab-${partKey}`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      // Render content
+      const container = document.getElementById('arc-content-container');
+      container.innerHTML = `
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-5 space-y-5">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/5 border border-jojo-gold/35 text-jojo-gold text-xs font-black tracking-widest">
+              ${data.badge}
+            </span>
+            <div>
+              <h3 class="text-3xl md:text-4xl font-black bg-gradient-to-r ${data.accent} bg-clip-text text-transparent">
+                ${data.title}
+              </h3>
+              <p class="text-xs font-bold tracking-[0.2em] text-gray-400 uppercase mt-1">${data.subtitle}</p>
+            </div>
+            <p class="text-gray-300 leading-relaxed text-base">
+              ${data.summary}
+            </p>
+            <div>
+              <h4 class="text-xs font-black tracking-widest text-jojo-gold uppercase mb-3">核心登場人物</h4>
+              <div class="flex flex-wrap gap-2">
+                ${data.characters.map(c => `<span class="px-3 py-1.5 rounded-lg bg-jojo-dark/90 border border-jojo-violet/35 text-xs font-bold text-gray-200">${c}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="text-sm font-black tracking-wider text-white uppercase">劇情時間軸</h4>
+              <button onclick="toggleAccordion(this)" class="text-xs font-bold text-jojo-gold hover:underline flex items-center gap-1">
+                <span>收合 / 展開完整劇情</span>
+                <svg class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+            </div>
+            <div id="arc-timeline" class="accordion-content space-y-4" style="max-height: 1200px;">
+              ${data.timeline.map(t => `
+                <div class="p-4 sm:p-5 rounded-xl bg-jojo-dark/80 border border-white/10 hover:border-jojo-gold/40 transition-colors flex gap-4">
+                  <div class="w-10 h-10 shrink-0 rounded-lg bg-gradient-to-br from-jojo-gold/20 to-jojo-violet/25 border border-jojo-gold/40 flex items-center justify-center font-black text-jojo-gold text-sm">
+                    ${t.step}
+                  </div>
+                  <div>
+                    <h5 class="font-black text-white text-base mb-1">${t.title}</h5>
+                    <p class="text-gray-300 text-sm leading-relaxed">${t.text}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Smooth scroll if triggered from dropdown
+      document.getElementById('arcs').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function toggleAccordion(btn) {
+      const timeline = document.getElementById('arc-timeline');
+      const icon = btn.querySelector('svg');
+      if (timeline.style.maxHeight && timeline.style.maxHeight !== '0px') {
+        timeline.style.maxHeight = '0px';
+        icon.style.transform = 'rotate(-90deg)';
+      } else {
+        timeline.style.maxHeight = '1200px';
+        icon.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    // ==================== MERCH & CART ====================
+    function renderMerch() {
+      const grid = document.getElementById('merch-grid');
+      grid.innerHTML = merchData.map(item => `
+        <div class="jojo-panel rounded-2xl overflow-hidden flex flex-col hover:-translate-y-1.5 transition-transform duration-300 group">
+          <div class="h-44 bg-gradient-to-br ${item.color} flex items-center justify-center relative overflow-hidden">
+            <span class="text-7xl font-black text-white/20 select-none group-hover:scale-125 transition-transform duration-500">${item.symbol}</span>
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-black/50 backdrop-blur text-[11px] font-bold text-jojo-gold border border-jojo-gold/30">${item.category}</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+            <div>
+              <h3 class="font-black text-white text-lg leading-snug">${item.name}</h3>
+              <p class="mt-2 text-jojo-gold font-black text-xl">NT$ ${item.price.toLocaleString()}</p>
+            </div>
+            <button onclick="addToCart('${item.id}')" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-jojo-gold text-gray-200 hover:text-jojo-dark border border-jojo-gold/40 font-black text-sm transition-all">
+              加入購物車
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addToCart(id) {
+      const product = merchData.find(m => m.id === id);
+      if (!product) return;
+      const existing = cart.find(c => c.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+      updateCartUI();
+      showToast(`已將「${product.name}」加入購物車`);
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(c => c.id !== id);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const badge = document.getElementById('cart-badge');
+      badge.textContent = totalQty;
+      badge.classList.toggle('hidden', totalQty === 0);
+
+      document.getElementById('cart-total').textContent = `NT$ ${totalPrice.toLocaleString()}`;
+      const list = document.getElementById('cart-items');
+      if (cart.length === 0) {
+        list.innerHTML = `<p class="text-gray-400 text-center py-12">購物車目前是空的</p>`;
+        return;
+      }
+      list.innerHTML = cart.map(item => `
+        <div class="p-3.5 rounded-xl bg-jojo-dark/80 border border-white/10 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-white text-sm">${item.name}</p>
+            <p class="text-xs text-jojo-gold font-bold mt-0.5">NT$ ${item.price} × ${item.qty}</p>
+          </div>
+          <button onclick="removeFromCart('${item.id}')" class="text-xs text-gray-400 hover:text-jojo-magenta font-bold px-2 py-1">移除</button>
+        </div>
+      `).join('');
+    }
+
+    function toggleCartDrawer(open) {
+      document.getElementById('cart-drawer').classList.toggle('hidden', !open);
+    }
+
+    function checkoutCart() {
+      if (cart.length === 0) {
+        showToast('購物車是空的，請先加入商品');
+        return;
+      }
+      cart = [];
+      updateCartUI();
+      toggleCartDrawer(false);
+      showToast('感謝您的訂購！（此為前端互動示範）');
+    }
+
+    // ==================== SEARCH MODAL ====================
+    function openSearchModal() {
+      document.getElementById('search-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('search-input').focus(), 50);
+    }
+    function closeSearchModal() {
+      document.getElementById('search-modal').classList.add('hidden');
+    }
+
+    function performSearch(query) {
+      const q = query.trim().toLowerCase();
+      const resultsEl = document.getElementById('search-results');
+      if (!q) {
+        resultsEl.innerHTML = `<p class="text-sm text-gray-400 text-center py-4">請輸入關鍵字以搜尋站內內容</p>`;
+        return;
+      }
+      const matches = [];
+      Object.entries(arcsData).forEach(([key, arc]) => {
+        if (arc.title.toLowerCase().includes(q) || arc.summary.toLowerCase().includes(q) || arc.characters.some(c => c.toLowerCase().includes(q))) {
+          matches.push({ type: '篇章', title: arc.title, action: `selectArc('${key}'); closeSearchModal();` });
+        }
+      });
+      merchData.forEach(m => {
+        if (m.name.toLowerCase().includes(q) || m.category.toLowerCase().includes(q)) {
+          matches.push({ type: '商品', title: `${m.name}（NT$ ${m.price}）`, action: `document.getElementById('merch').scrollIntoView({behavior:'smooth'}); closeSearchModal();` });
+        }
+      });
+      if (matches.length === 0) {
+        resultsEl.innerHTML = `<p class="text-sm text-gray-400 text-center py-4">找不到與「${query}」相符的結果</p>`;
+        return;
+      }
+      resultsEl.innerHTML = matches.map(m => `
+        <button onclick="${m.action}" class="w-full text-left p-3 rounded-xl bg-jojo-dark/90 hover:bg-jojo-violet/25 border border-white/10 hover:border-jojo-gold/40 flex items-center justify-between transition-colors">
+          <span class="font-bold text-white text-sm">${m.title}</span>
+          <span class="text-[11px] font-black px-2 py-0.5 rounded bg-jojo-gold/20 text-jojo-gold">${m.type}</span>
+        </button>
+      `).join('');
+    }
+
+    // ==================== CONTACT & MISC ====================
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      e.target.reset();
+      showToast('訊息已送出！我們將盡快與您聯繫。');
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3000);
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      selectArc('part3');
+      renderMerch();
+      startCarousel();
+    });
+  </script>
+</body>
+</html>
